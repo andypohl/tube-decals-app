@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tube Decals</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <h1>Tube Decals</h1>
+
+        <section>
+          <h2><span>1</span> Photo</h2>
+          <div class="row">
+            <label class="btn primary">Open photo…<input id="file" type="file" accept="image/*" hidden /></label>
+            <button id="sample" class="btn">Load sample</button>
+          </div>
+          <label class="field">Lens, 35mm-equivalent
+            <span class="unit"><input id="focal" type="number" min="10" max="400" step="1" value="26" /> mm</span>
+          </label>
+          <p id="focalNote" class="note">Read from the photo when available. Use an uncropped photo; a phone main camera is about 24–28&nbsp;mm.</p>
+        </section>
+
+        <section>
+          <h2><span>2</span> Find the decal</h2>
+          <p class="note">The tube edges are detected automatically. If the outline is off, drag the four handles onto the two visible edges of the tube, either side of the decal. Scroll to zoom, drag to pan.</p>
+          <div class="row"><button id="detect" class="btn">Re-detect tube</button></div>
+          <label class="field">Decal reads
+            <select id="orient">
+              <option value="along">along the tube</option>
+              <option value="around">around the tube</option>
+            </select>
+          </label>
+          <label class="check"><input id="flip" type="checkbox" /> Rotate result 180°</label>
+          <label class="field">Wrap coverage <output id="coverOut"></output>
+            <input id="cover" type="range" min="30" max="89" step="1" value="72" />
+          </label>
+        </section>
+
+        <section>
+          <h2><span>3</span> Measurements</h2>
+          <label class="field">Tube diameter
+            <span class="unit"><input id="diam" type="number" min="5" max="120" step="0.1" value="28.6" list="diams" /> mm</span>
+          </label>
+          <datalist id="diams">
+            <option value="22.2"></option><option value="25.4"></option><option value="28.6"></option>
+            <option value="31.8"></option><option value="34.9"></option><option value="38.1"></option>
+          </datalist>
+          <p class="note">The orange box on the result is the decal. Enter its real size, measured on the tube surface with a tape, if you have it; otherwise size comes from the tube diameter.</p>
+          <div class="row">
+            <button id="fitCrop" class="btn">Box to artwork</button>
+            <button id="resetCrop" class="btn">Whole strip</button>
+          </div>
+          <label class="field">Box width
+            <span class="unit"><input id="mw" type="number" min="0" step="0.1" placeholder="auto" /> mm</span>
+          </label>
+          <label class="field">Box height
+            <span class="unit"><input id="mh" type="number" min="0" step="0.1" placeholder="auto" /> mm</span>
+          </label>
+          <label class="field"><span id="aroundLbl">Height</span> was measured
+            <select id="mhMode">
+              <option value="arc">on the surface (tape)</option>
+              <option value="chord">straight across (calipers)</option>
+            </select>
+          </label>
+          <p id="sizeOut" class="readout"></p>
+        </section>
+
+        <section>
+          <h2><span>4</span> Colours</h2>
+          <div class="row">
+            <label class="field inline">Count <input id="ncol" type="number" min="2" max="8" value="3" /></label>
+            <button id="auto" class="btn">Auto-detect</button>
+          </div>
+          <div id="swatches"></div>
+          <p class="note">Use the <b>Pick</b> tool on the result to add a colour. Give two swatches the same layer to merge shades.</p>
+          <label class="check"><input id="glare" type="checkbox" checked /> Even out glare and shading</label>
+          <p class="note">Uses the bare frame paint at both ends of the outlined strip as the lighting reference, so let the outline run a little past the decal.</p>
+          <label class="field">Ignore shading <output id="shadeOut"></output>
+            <input id="shade" type="range" min="0" max="100" step="5" value="0" />
+          </label>
+        </section>
+
+        <section>
+          <h2><span>5</span> Clean up</h2>
+          <label class="field">Despeckle <output id="despOut"></output>
+            <input id="desp" type="range" min="0" max="8" step="1" value="1" />
+          </label>
+          <label class="field">Edge smoothing <output id="sigmaOut"></output>
+            <input id="sigma" type="range" min="0.4" max="4" step="0.1" value="1" />
+          </label>
+          <label class="field">Drop islands smaller than <output id="minAreaOut"></output>
+            <input id="minArea" type="range" min="0" max="400" step="5" value="20" />
+          </label>
+          <label class="field">Curve tolerance <output id="tolOut"></output>
+            <input id="tol" type="range" min="0.1" max="2" step="0.05" value="0.4" />
+          </label>
+          <label class="field">Corner threshold <output id="cornerOut"></output>
+            <input id="corner" type="range" min="20" max="120" step="5" value="50" />
+          </label>
+        </section>
+
+        <section>
+          <h2><span>6</span> Export</h2>
+          <div id="layers"></div>
+          <button id="dlColour" class="btn primary wide">Colour SVG (print then cut)</button>
+          <label class="check"><input id="withBg" type="checkbox" /> Include frame colour as background</label>
+          <hr />
+          <button id="dlStencils" class="btn primary wide">All stencil stages (SVG each)</button>
+          <label class="check"><input id="overlap" type="checkbox" checked /> Earlier stages run under later ones</label>
+          <label class="check"><input id="reg" type="checkbox" checked /> Registration marks</label>
+          <label class="field">Stencil margin
+            <span class="unit"><input id="margin" type="number" min="0" max="50" step="1" value="10" /> mm</span>
+          </label>
+          <hr />
+          <button id="dlPng" class="btn wide">Flattened photo (PNG)</button>
+        </section>
+      </aside>
+
+      <main>
+        <div class="pane" id="photoPane">
+          <canvas id="photoCanvas"></canvas>
+          <div id="drop" class="empty">Drop a photo of the tube here, or load the sample</div>
+          <div id="warn" class="warn" hidden></div>
+        </div>
+        <div class="pane" id="outPane">
+          <canvas id="outCanvas"></canvas>
+          <div class="toolbar">
+            <div class="seg" id="viewSeg">
+              <button data-view="flat">Flattened</button>
+              <button data-view="sep">Separated</button>
+              <button data-view="vec" class="on">Vector</button>
+            </div>
+            <div class="seg" id="toolSeg">
+              <button data-tool="pan" class="on">Pan</button>
+              <button data-tool="pick">Pick</button>
+              <button data-tool="crop">Box</button>
+              <button data-tool="brush">Brush</button>
+            </div>
+            <span id="brushOpts" hidden>
+              <select id="brushLayer"></select>
+              <input id="brushSize" type="range" min="1" max="60" value="8" title="Brush size" />
+              <button id="clearBrush" class="btn small">Clear touch-ups</button>
+            </span>
+            <button id="fitView" class="btn small">Fit</button>
+            <span id="status"></span>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

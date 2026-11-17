@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tube-decals",
+  "compatibility_date": "2026-11-01",
+  // Static site only: no Worker script, just the Vite build output.
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "tube-decals.bikes.pizza", "custom_domain": true }],
+  "workers_dev": false
+}
