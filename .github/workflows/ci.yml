@@ -3,6 +3,11 @@ name: CI/CD
 # Pull request      -> test, then a preview URL on workers.dev
 # Push to main      -> test, then the staging site on workers.dev
 # Release published -> test, then production (tube-decals.bikes.pizza)
+#
+# Previews and staging are deployed only when the built site actually differs
+# from the base commit's build (see .github/scripts/app-changed.sh), so docs,
+# tests, CI and other changes that don't alter the app are tested but not
+# deployed. "Run workflow" on main deploys staging regardless.
 
 on:
   pull_request:
@@ -10,6 +15,7 @@ on:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,8 +28,12 @@ jobs:
   test:
     name: Test and build
     runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.changed.outputs.app_changed }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -31,12 +41,27 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Does this change the built app?
+        id: changed
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          # Pull requests are checked out as a merge commit whose first parent
+          # is the base branch; pushes are compared with the previous tip.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          changed=$(.github/scripts/app-changed.sh "$BASE")
+          echo "app_changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = true ]; then
+            echo "The built app differs from the base commit: it will be deployed for review." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The built app is identical to the base commit: nothing to deploy." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   preview:
     name: PR preview
     needs: test
     # Secrets are not available to pull requests from forks.
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.test.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: preview
@@ -67,7 +92,7 @@ jobs:
   staging:
     name: Deploy staging
     needs: test
-    if: github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.test.outputs.app_changed == 'true')
     runs-on: ubuntu-latest
     environment:
       name: staging

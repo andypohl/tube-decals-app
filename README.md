@@ -55,4 +55,11 @@ Production is configured in `wrangler.jsonc`; staging and previews in
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Pull requests from forks are
 tested but not deployed.
 
+Previews and staging are deployed only when a change alters the app itself. The
+workflow builds the base commit as well and compares the two builds
+(`.github/scripts/app-changed.sh`): if the output is byte-for-byte identical, as
+it is for documentation, tests, CI or comment-only changes, the tests still run
+but nothing is deployed. A staging deploy is therefore the sign that `main` has
+something new worth releasing.
+
 To deploy by hand: `npm run deploy:staging` or `npm run deploy`.
