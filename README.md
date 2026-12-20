@@ -38,3 +38,21 @@ both the curvature foreshortening and perspective/tilt, and the result is metric
 once the tube diameter is known.
 
 Only the part of the tube facing the camera can be recovered (about ±75° of wrap).
+
+## Testing and deployment
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests and a build on every
+pull request and push, then deploys to Cloudflare Workers:
+
+| Event | Deploys to |
+| --- | --- |
+| Pull request | A preview URL, `pr-<number>-tube-decals-staging.<subdomain>.workers.dev`, linked from the PR |
+| Push to `main` | The staging site, `tube-decals-staging.<subdomain>.workers.dev` |
+| GitHub Release published | Production, https://tube-decals.bikes.pizza |
+
+Production is configured in `wrangler.jsonc`; staging and previews in
+`wrangler.staging.jsonc`. The workflow needs two repository secrets,
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Pull requests from forks are
+tested but not deployed.
+
+To deploy by hand: `npm run deploy:staging` or `npm run deploy`.
