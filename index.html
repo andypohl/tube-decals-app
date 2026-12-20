@@ -25,7 +25,7 @@
 
         <section>
           <h2><span>2</span> Find the decal</h2>
-          <p class="note">The tube edges are detected automatically. If the outline is off, drag the four handles onto the two visible edges of the tube, either side of the decal. Scroll to zoom, drag to pan.</p>
+          <p class="note">The tube edges are detected automatically. If the outline is off, drag the four handles onto the two visible edges of the tube, on either side of the decal. Scroll to zoom, drag to pan.</p>
           <div class="row"><button id="detect" class="btn">Re-detect tube</button></div>
           <label class="field">Decal reads
             <select id="orient">
@@ -48,7 +48,7 @@
             <option value="22.2"></option><option value="25.4"></option><option value="28.6"></option>
             <option value="31.8"></option><option value="34.9"></option><option value="38.1"></option>
           </datalist>
-          <p class="note">The orange box on the result is the decal. Enter its real size, measured on the tube surface with a tape, if you have it; otherwise size comes from the tube diameter.</p>
+          <p class="note">The orange box on the result is the decal. Enter its real size, measured on the tube surface with a tape measure, if you have it; otherwise size comes from the tube diameter.</p>
           <div class="row">
             <button id="fitCrop" class="btn">Box to artwork</button>
             <button id="resetCrop" class="btn">Whole strip</button>
@@ -69,13 +69,13 @@
         </section>
 
         <section>
-          <h2><span>4</span> Colours</h2>
+          <h2><span>4</span> Colors</h2>
           <div class="row">
             <label class="field inline">Count <input id="ncol" type="number" min="2" max="8" value="3" /></label>
             <button id="auto" class="btn">Auto-detect</button>
           </div>
           <div id="swatches"></div>
-          <p class="note">Use the <b>Pick</b> tool on the result to add a colour. Give two swatches the same layer to merge shades.</p>
+          <p class="note">Use the <b>Pick</b> tool on the result to add a color. Give two swatches the same layer to merge shades.</p>
           <label class="check"><input id="glare" type="checkbox" checked /> Even out glare and shading</label>
           <p class="note">Uses the bare frame paint at both ends of the outlined strip as the lighting reference, so let the outline run a little past the decal.</p>
           <label class="field">Ignore shading <output id="shadeOut"></output>
@@ -105,8 +105,8 @@
         <section>
           <h2><span>6</span> Export</h2>
           <div id="layers"></div>
-          <button id="dlColour" class="btn primary wide">Colour SVG (print then cut)</button>
-          <label class="check"><input id="withBg" type="checkbox" /> Include frame colour as background</label>
+          <button id="dlColor" class="btn primary wide">Color SVG (print then cut)</button>
+          <label class="check"><input id="withBg" type="checkbox" /> Include frame color as background</label>
           <hr />
           <button id="dlStencils" class="btn primary wide">All stencil stages (SVG each)</button>
           <label class="check"><input id="overlap" type="checkbox" checked /> Earlier stages run under later ones</label>

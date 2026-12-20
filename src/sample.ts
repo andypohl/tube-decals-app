@@ -49,12 +49,12 @@ export const SAMPLE_FOCAL35 = 26;
 export const SAMPLE_LEN = 9.4; // decal length in radii
 const SAMPLE_THETA = 1.15;
 
-/** `mid` is the axial coordinate of the decal's centre. */
+/** `mid` is the axial coordinate of the decal's center. */
 export function sampleScene(w: number, h: number): { cam: Camera; cyl: Cylinder; mid: number } {
   const cam = cameraFor(w, h, SAMPLE_FOCAL35);
-  const centre: [number, number, number] = [0.2, 0.15, 8.5];
-  let cyl = makeCylinder(centre, [1, -0.13, 0.22], 0, 1);
-  const mid = dot(centre, cyl.v);
+  const center: [number, number, number] = [0.2, 0.15, 8.5];
+  let cyl = makeCylinder(center, [1, -0.13, 0.22], 0, 1);
+  const mid = dot(center, cyl.v);
   cyl = { ...cyl, aMin: mid - SAMPLE_LEN / 2 - 0.5, aMax: mid + SAMPLE_LEN / 2 + 0.5 };
   return { cam, cyl, mid };
 }

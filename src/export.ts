@@ -6,7 +6,7 @@ export interface Placement {
   y: number;
   w: number;
   h: number;
-  /** millimetres per unwrapped pixel, per axis */
+  /** millimeters per unwrapped pixel, per axis */
   sx: number;
   sy: number;
 }
@@ -14,12 +14,12 @@ export interface Placement {
 const n = (v: number) => +v.toFixed(3);
 
 function svgOpen(wmm: number, hmm: number): string {
-  // viewBox units are millimetres, so path coordinates are real-world mm.
+  // viewBox units are millimeters, so path coordinates are real-world mm.
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${n(wmm)}mm" height="${n(hmm)}mm" viewBox="0 0 ${n(wmm)} ${n(hmm)}">\n`;
 }
 
-/** All layers, filled with their colours, in paint order. For print-then-cut. */
-export function colourSvg(layers: { name: string; color: string; loops: Loop[] }[], p: Placement, background?: string): string {
+/** All layers, filled with their colors, in paint order. For print-then-cut. */
+export function colorSvg(layers: { name: string; color: string; loops: Loop[] }[], p: Placement, background?: string): string {
   const W = p.w * p.sx;
   const H = p.h * p.sy;
   let s = svgOpen(W, H);

@@ -9,7 +9,7 @@ describe('cylinder recovery', () => {
   const W = 1200;
   const H = 800;
   const cam = cameraFor(W, H, 26);
-  // tilted in depth and rotated in the image, off-centre
+  // tilted in depth and rotated in the image, off-center
   const truth = makeCylinder([0.4, -0.3, 7], [1, 0.2, 0.3], -4, 4);
   const mid = 0.4 * truth.v[0] - 0.3 * truth.v[1] + 7 * truth.v[2];
 
@@ -99,15 +99,15 @@ describe('majority filter', () => {
 });
 
 describe('export', () => {
-  it('writes SVGs sized in millimetres', async () => {
-    const { colourSvg, stencilSvg } = await import('../src/export');
+  it('writes SVGs sized in millimeters', async () => {
+    const { colorSvg, stencilSvg } = await import('../src/export');
     const w = 100;
     const mask = new Uint8Array(w * w);
     for (let y = 30; y < 70; y++) for (let x = 20; x < 80; x++) mask[y * w + x] = 1;
     const loops = traceMask(mask, w, w, { sigma: 0.8, minArea: 4, tolerance: 0.4, cornerAngle: 50 });
     // box of 60x40 px measured as 30mm x 10mm (independent scale per axis)
     const p = { x: 20, y: 30, w: 60, h: 40, sx: 0.5, sy: 0.25 };
-    const svg = colourSvg([{ name: 'layer 1', color: '#ff0000', loops }], p);
+    const svg = colorSvg([{ name: 'layer 1', color: '#ff0000', loops }], p);
     expect(svg).toContain('width="30mm" height="10mm" viewBox="0 0 30 10"');
     const nums = svg.match(/ d="([^"]+)"/)![1].match(/-?\d+(\.\d+)?/g)!.map(Number);
     expect(Math.min(...nums)).toBeGreaterThan(-0.5);

@@ -49,7 +49,7 @@ function gaussBlur(src: Float32Array, w: number, h: number, sigma: number): Floa
   return out;
 }
 
-/** Closed iso-contours at 0.5 as point lists in pixel coordinates (pixel centres at +0.5). */
+/** Closed iso-contours at 0.5 as point lists in pixel coordinates (pixel centers at +0.5). */
 export function contours(mask: Uint8Array, w: number, h: number, sigma: number): { xs: number[]; ys: number[] }[] {
   const pad = 2;
   const gw = w + 2 * pad;
@@ -310,7 +310,7 @@ export function fitLoop(xs: number[], ys: number[], tolerance: number, cornerAng
       t1 = norm2(ux[a + m] - ux[a], uy[a + m] - uy[a]);
       t2 = norm2(ux[b - m] - ux[b], uy[b - m] - uy[b]);
     } else {
-      // smooth split: shared centred tangent keeps the join continuous
+      // smooth split: shared centerd tangent keeps the join continuous
       const [ax1, ay1] = at(a + 2), [ax0, ay0] = at(a - 2);
       const [bx1, by1] = at(b + 2), [bx0, by0] = at(b - 2);
       t1 = norm2(ax1 - ax0, ay1 - ay0);

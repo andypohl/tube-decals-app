@@ -3,7 +3,7 @@ import { Camera, Cylinder, Pt, cameraFor, nativePpr, project, solveCylinder, sur
 import { Raster, SourceRaster, unwrap } from './unwrap';
 import { RGB, autoPalette, classify, hex, majorityFilter, rowNormalize } from './color';
 import { Loop, pathData, traceMask } from './trace';
-import { Placement, colourSvg, download, stencilSvg } from './export';
+import { Placement, colorSvg, download, stencilSvg } from './export';
 import { detectTube } from './detect';
 import { SAMPLE_FOCAL35, makeSample } from './sample';
 import { View } from './view';
@@ -435,7 +435,7 @@ function renderSwatches() {
     const x = document.createElement('button');
     x.className = 'x';
     x.textContent = '×';
-    x.title = 'Remove colour';
+    x.title = 'Remove color';
     x.onclick = () => {
       swatches.splice(i, 1);
       renderSwatches();
@@ -450,14 +450,14 @@ function renderLayers() {
   const box = $('layers');
   box.innerHTML = '';
   const ids = activeLayers();
-  if (!ids.length) box.innerHTML = '<p class="note">No layers yet — mark at least one colour as a layer.</p>';
+  if (!ids.length) box.innerHTML = '<p class="note">No layers yet — mark at least one color as a layer.</p>';
   ids.forEach((id, idx) => {
     const row = document.createElement('div');
     row.className = 'ly';
     const col = document.createElement('input');
     col.type = 'color';
     col.value = colorOf(id);
-    col.title = 'Output colour';
+    col.title = 'Output color';
     col.oninput = () => {
       layerColor.set(id, col.value);
       renderLabelCanvas();
@@ -503,10 +503,10 @@ function exportStencil(idx: number) {
 }
 
 $('dlStencils').onclick = () => stages.forEach((_, i) => setTimeout(() => exportStencil(i), i * 350));
-$('dlColour').onclick = () => {
+$('dlColor').onclick = () => {
   if (!stages.length) return;
   const layers = stages.map((s) => ({ name: `layer ${s.id}`, color: colorOf(s.id), loops: s.loops }));
-  download('decal-colour.svg', colourSvg(layers, placement(), checked('withBg') ? bgColor() : undefined));
+  download('decal-color.svg', colorSvg(layers, placement(), checked('withBg') ? bgColor() : undefined));
 };
 $('dlPng').onclick = () => {
   if (!flatCanvas) return;

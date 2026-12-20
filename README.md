@@ -19,13 +19,13 @@ npm test
    four handles if the outline is off. Choose whether the decal reads along or
    around the tube.
 3. **Measurements** – enter the tube diameter, and optionally the real width and
-   height of the boxed decal measured on the tube surface with a tape.
-4. **Colours / Clean up** – colours are separated automatically; assign swatches
-   to layers, pick extra colours, despeckle, or touch up with the brush.
-5. **Export** – a colour SVG (print then cut), one stencil SVG per paint stage
+   height of the boxed decal measured on the tube surface with a tape measure.
+4. **Colors / Clean up** – colors are separated automatically; assign swatches
+   to layers, pick extra colors, despeckle, or touch up with the brush.
+5. **Export** – a color SVG (print then cut), one stencil SVG per paint stage
    (same sheet size and registration marks on each), or the flattened photo.
 
-SVGs are written in millimetres. Check the size after importing into Design Space.
+SVGs are written in millimeters. Check the size after importing into Design Space.
 
 ## How the unwrapping works
 

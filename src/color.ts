@@ -27,7 +27,7 @@ export const unhex = (h: string): RGB => [
   parseInt(h.slice(5, 7), 16),
 ];
 
-/** k-means in Lab over a subsample. Returns cluster colours, most common first. */
+/** k-means in Lab over a subsample. Returns cluster colors, most common first. */
 export function autoPalette(img: Raster, k: number, lightWeight: number): RGB[] {
   const n = img.width * img.height;
   const stride = Math.max(1, Math.floor(n / 30000));
@@ -126,7 +126,7 @@ export function classify(
   });
   const tg = swatches.map((s) => s.target);
   const d = img.data;
-  // Photos have few distinct colours relative to pixel count; cache by 15-bit colour.
+  // Photos have few distinct colors relative to pixel count; cache by 15-bit color.
   const cache = new Int16Array(32768).fill(-1);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     if (d[p + 3] === 0) continue;
@@ -191,7 +191,7 @@ export function rowNormalize(img: Raster, endFrac = 0.06): Raster {
   return { data: out, width: w, height: h };
 }
 
-/** Replace each label with the most common label in its (2r+1)^2 neighbourhood. */
+/** Replace each label with the most common label in its (2r+1)^2 neighborhood. */
 export function majorityFilter(labels: Uint8Array, w: number, h: number, r: number): Uint8Array {
   if (r <= 0) return labels.slice();
   const n = w * h;
