@@ -831,3 +831,25 @@ $('resetCrop').onclick = () => {
   composeStage();
 };
 updateSize();
+
+// Theme: "auto" follows the system setting; an explicit choice is remembered.
+const themeSel = $<HTMLSelectElement>('theme');
+const storedTheme = (() => {
+  try {
+    return localStorage.getItem('theme');
+  } catch {
+    return null;
+  }
+})();
+themeSel.value = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'auto';
+themeSel.addEventListener('change', () => {
+  const t = themeSel.value;
+  if (t === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  try {
+    if (t === 'auto') localStorage.removeItem('theme');
+    else localStorage.setItem('theme', t);
+  } catch {
+    // storage unavailable: the choice just won't persist
+  }
+});

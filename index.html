@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tube Decals</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app">
@@ -116,6 +122,17 @@
           </label>
           <hr />
           <button id="dlPng" class="btn wide">Flattened photo (PNG)</button>
+        </section>
+
+        <section>
+          <h2>Settings</h2>
+          <label class="field">Theme
+            <select id="theme">
+              <option value="auto">Auto</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
         </section>
       </aside>
 
