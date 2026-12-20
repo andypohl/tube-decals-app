@@ -4,6 +4,24 @@
   "compatibility_date": "2026-11-01",
   // Static site only: no Worker script, just the Vite build output.
   "assets": { "directory": "./dist" },
+
+  // Production: `wrangler deploy`, served only on the custom domain.
   "routes": [{ "pattern": "tube-decals.bikes.pizza", "custom_domain": true }],
-  "workers_dev": false
+  "workers_dev": false,
+
+  // Pull request Previews: `wrangler preview --name pr-<number>`, served at
+  // pr-<number>-tube-decals.<subdomain>.workers.dev. The app has no variables
+  // or bindings, so Previews need no settings of their own.
+  "preview_urls": true,
+  "previews": {},
+
+  "env": {
+    // Staging: `wrangler deploy --env staging`, a separate persistent Worker
+    // (tube-decals-staging) that always holds the latest `main`.
+    "staging": {
+      "routes": [],
+      "workers_dev": true,
+      "preview_urls": false
+    }
+  }
 }
