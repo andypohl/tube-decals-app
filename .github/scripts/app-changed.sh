@@ -16,8 +16,8 @@ fingerprint() {
     cd "$1" || exit 1
     {
       find dist -type f -print0 | sort -z | xargs -0 sha256sum
-      # The staging Worker's settings are part of what gets deployed.
-      sha256sum wrangler.staging.jsonc
+      # The Worker settings are part of what gets deployed.
+      sha256sum wrangler.jsonc
     } 2>&1 | sha256sum | cut -d' ' -f1
   )
 }

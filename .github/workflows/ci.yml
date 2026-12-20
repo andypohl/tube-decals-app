@@ -1,7 +1,8 @@
 name: CI/CD
 
-# Pull request      -> test, then a preview URL on workers.dev
-# Push to main      -> test, then the staging site on workers.dev
+# Pull request      -> test, then a Worker Preview (pr-<number>) on workers.dev
+# Pull request closed -> delete that Preview
+# Push to main      -> test, then the staging Worker on workers.dev
 # Release published -> test, then production (tube-decals.bikes.pizza)
 #
 # Previews and staging are deployed only when the built site actually differs
@@ -11,6 +12,7 @@ name: CI/CD
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
   release:
@@ -27,6 +29,7 @@ concurrency:
 jobs:
   test:
     name: Test and build
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     outputs:
       app_changed: ${{ steps.changed.outputs.app_changed }}
@@ -63,12 +66,13 @@ jobs:
     # Secrets are not available to pull requests from forks.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.test.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
-    environment:
-      name: preview
-      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -77,17 +81,43 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Upload preview version
-        id: deploy
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+      - name: Create or update Preview
+        id: preview
         run: |
-          npx wrangler versions upload --config wrangler.staging.jsonc \
-            --preview-alias "pr-$PR_NUMBER" --message "PR #$PR_NUMBER" | tee deploy.log
-          url=$(grep -oE 'https://pr-[^ ]+\.workers\.dev' deploy.log | head -n 1)
-          test -n "$url"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          output="$(npx wrangler preview --name "pr-$PR_NUMBER" --message "PR #$PR_NUMBER" --json)"
+          printf '%s\n' "$output" | jq '{preview: .preview.urls, deployment: .deployment.urls}'
+          preview_url="$(printf '%s' "$output" | jq -er '.preview.urls[0]')"
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $preview_url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment Preview URL
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --edit-last --create-if-none --body "Preview: $PREVIEW_URL"
+
+  cleanup:
+    name: Delete PR preview
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Delete Preview
+        # Pull requests that never changed the app have no Preview to delete.
+        run: |
+          npx wrangler preview delete --name "pr-$PR_NUMBER" --skip-confirmation ||
+            echo "::notice::No Preview pr-$PR_NUMBER was deleted (it may never have been created)."
 
   staging:
     name: Deploy staging
@@ -111,7 +141,7 @@ jobs:
       - name: Deploy to staging
         id: deploy
         run: |
-          npx wrangler deploy --config wrangler.staging.jsonc | tee deploy.log
+          npx wrangler deploy --env staging | tee deploy.log
           url=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -n 1)
           test -n "$url"
           echo "url=$url" >> "$GITHUB_OUTPUT"

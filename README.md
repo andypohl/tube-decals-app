@@ -46,14 +46,14 @@ pull request and push, then deploys to Cloudflare Workers:
 
 | Event | Deploys to |
 | --- | --- |
-| Pull request | A preview URL, `pr-<number>-tube-decals-staging.<subdomain>.workers.dev`, linked from the PR |
-| Push to `main` | The staging site, `tube-decals-staging.<subdomain>.workers.dev` |
+| Pull request | A [Worker Preview](https://developers.cloudflare.com/workers/previews/), `pr-<number>-tube-decals.<subdomain>.workers.dev`, posted as a comment on the PR and deleted when the PR closes |
+| Push to `main` | The staging Worker, `tube-decals-staging.<subdomain>.workers.dev` |
 | GitHub Release published | Production, https://tube-decals.bikes.pizza |
 
-Production is configured in `wrangler.jsonc`; staging and previews in
-`wrangler.staging.jsonc`. The workflow needs two repository secrets,
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Pull requests from forks are
-tested but not deployed.
+Everything is configured in `wrangler.jsonc`: production at the top level,
+Previews in its `previews` block, and staging as the `staging` environment. The
+workflow needs two repository secrets, `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. Pull requests from forks are tested but not deployed.
 
 Previews and staging are deployed only when a change alters the app itself. The
 workflow builds the base commit as well and compares the two builds
